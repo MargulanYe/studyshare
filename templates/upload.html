@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Study Material — StudyShare{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Upload Study Material</h1>
+        <p class="text-sm text-slate-600 mt-1">
+            Share lecture notes, exam guides, or cheat sheets openly under the MIT License so every student has equal access to quality resources.
+        </p>
+    </div>
+
+    <form method="post" action="{{ url_for('main.upload') }}" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
+        <div>
+            <label for="title" class="block text-sm font-semibold text-slate-800 mb-1">
+                Material Title <span class="text-red-500">*</span>
+            </label>
+            <input id="title"
+                   type="text"
+                   name="title"
+                   required
+                   maxlength="150"
+                   value="{{ form_data.get('title', '') }}"
+                   placeholder="e.g., Operating Systems: Virtual Memory & Paging Summary"
+                   class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+                <label for="subject" class="block text-sm font-semibold text-slate-800 mb-1">
+                    Subject <span class="text-red-500">*</span>
+                </label>
+                <input id="subject"
+                       type="text"
+                       name="subject"
+                       list="subject-options"
+                       required
+                       maxlength="60"
+                       value="{{ form_data.get('subject', 'Computer Science') }}"
+                       placeholder="Select or type subject"
+                       class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                <datalist id="subject-options">
+                    {% for subj in subjects %}
+                    <option value="{{ subj }}"></option>
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div>
+                <label for="material_type" class="block text-sm font-semibold text-slate-800 mb-1">
+                    Format
+                </label>
+                <select id="material_type"
+                        name="material_type"
+                        class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                    {% for mtype in material_types %}
+                    <option value="{{ mtype }}" {% if form_data.get('material_type') == mtype %}selected{% endif %}>{{ mtype }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="author" class="block text-sm font-semibold text-slate-800 mb-1">
+                    Author Nickname <span class="text-red-500">*</span>
+                </label>
+                <input id="author"
+                       type="text"
+                       name="author"
+                       required
+                       maxlength="60"
+                       value="{{ form_data.get('author', '') }}"
+                       placeholder="e.g., student_arlan"
+                       class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+            </div>
+        </div>
+
+        <div>
+            <label for="description" class="block text-sm font-semibold text-slate-800 mb-1">
+                Short Description <span class="text-red-500">*</span>
+            </label>
+            <textarea id="description"
+                      name="description"
+                      rows="2"
+                      required
+                      maxlength="400"
+                      placeholder="1-2 sentence summary shown on catalog cards..."
+                      class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">{{ form_data.get('description', '') }}</textarea>
+        </div>
+
+        <div>
+            <label for="resource_url" class="block text-sm font-semibold text-slate-800 mb-1">
+                External Resource Link <span class="text-xs font-normal text-slate-500">(optional, http/https)</span>
+            </label>
+            <input id="resource_url"
+                   type="url"
+                   name="resource_url"
+                   maxlength="500"
+                   value="{{ form_data.get('resource_url', '') }}"
+                   placeholder="https://example.edu/open-textbook-or-slides"
+                   class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+        </div>
+
+        <div>
+            <label for="content" class="block text-sm font-semibold text-slate-800 mb-1">
+                Study Notes / Markdown Text <span class="text-xs font-normal text-slate-500">(supports ## headings, - bullet lists, and **bold**)</span>
+            </label>
+            <textarea id="content"
+                      name="content"
+                      rows="8"
+                      placeholder="## Key Definitions&#10;- **Concept 1**: Explanation...&#10;- **Concept 2**: Worked example..."
+                      class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-mono focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">{{ form_data.get('content', '') }}</textarea>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-xs text-slate-600">
+            <strong>Community Pledge:</strong> Only upload original notes or openly licensed educational materials. Do not include personal data or copyrighted exam papers.
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+            <a href="{{ url_for('main.index') }}"
+               class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer shadow-xs">
+                Publish Study Material
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}{{ material.title }} — StudyShare{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav class="text-xs font-medium text-slate-500 mb-5 flex items-center gap-2" aria-label="Breadcrumb">
+    <a href="{{ url_for('main.index') }}" class="hover:text-indigo-600">&larr; Back to Study Materials</a>
+    <span>/</span>
+    <a href="{{ url_for('main.index', subject=material.subject) }}" class="hover:text-indigo-600">{{ material.subject }}</a>
+</nav>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left / Main Column: Study Notes & Peer Comments -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Material Content Card -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    {{ material.subject }}
+                </span>
+                <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
+                    {{ material.material_type }}
+                </span>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2">
+                {{ material.title }}
+            </h1>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 pb-5 mb-5 border-b border-slate-100">
+                <span>Author: <strong class="text-slate-700">@{{ material.author }}</strong></span>
+                <span>&bull;</span>
+                <span>Published: {{ material.created_at }}</span>
+                <span>&bull;</span>
+                <span class="inline-flex items-center gap-1 text-slate-700 font-semibold">
+                    <svg class="w-4 h-4 text-amber-500 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    </svg>
+                    {% if material.rating_count > 0 %}
+                        {{ "%.1f"|format(material.avg_rating) }} / 5.0 ({{ material.rating_count }} rating{{ '' if material.rating_count == 1 else 's' }})
+                    {% else %}
+                        Not rated yet
+                    {% endif %}
+                </span>
+            </div>
+
+            <!-- Summary Callout -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 mb-6">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Overview</p>
+                <p class="text-sm text-slate-700 leading-relaxed">{{ material.description }}</p>
+                {% if material.resource_url %}
+                <div class="mt-3 pt-3 border-t border-slate-200/80">
+                    <a href="{{ material.resource_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline underline-offset-2 break-all">
+                        Open External Reference Link &nearr;
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Study Notes Content -->
+            <div>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Study Notes &amp; Key Concepts</h2>
+                <div class="text-sm sm:text-base">
+                    {{ material.content | study_notes }}
+                </div>
+            </div>
+        </article>
+
+        <!-- Comments Section -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs" id="comments">
+            <h2 class="text-lg font-bold text-slate-900 mb-4">
+                Peer Reviews &amp; Comments
+                <span class="text-sm font-normal text-slate-500">({{ comments|length }})</span>
+            </h2>
+
+            <!-- New Comment Form -->
+            <form method="post" action="{{ url_for('main.comment_material', material_id=material.id) }}" class="mb-6 bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
+                <div>
+                    <label for="comment-author" class="block text-xs font-semibold text-slate-700 mb-1">Your Nickname</label>
+                    <input id="comment-author"
+                           type="text"
+                           name="author"
+                           maxlength="60"
+                           placeholder="e.g., student_alex (optional)"
+                           class="w-full sm:w-64 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                </div>
+                <div>
+                    <label for="comment-body" class="block text-xs font-semibold text-slate-700 mb-1">Comment or Study Tip <span class="text-red-500">*</span></label>
+                    <textarea id="comment-body"
+                              name="body"
+                              rows="3"
+                              required
+                              maxlength="2000"
+                              placeholder="Share constructive feedback, clarifications, or exam tips..."
+                              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"></textarea>
+                </div>
+                <button type="submit"
+                        class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer">
+                    Post Comment
+                </button>
+            </form>
+
+            <!-- Comments List -->
+            {% if comments %}
+            <div class="space-y-3">
+                {% for comment in comments %}
+                <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+                    <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1.5">
+                        <span class="font-semibold text-slate-800">@{{ comment.author }}</span>
+                        <span>{{ comment.created_at }}</span>
+                    </div>
+                    <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">{{ comment.body }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-sm text-slate-500 italic">No comments yet. Be the first to share a study tip!</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <!-- Right Sidebar: Rate, Planner Shortcut, & Report Content ("Do No Harm") -->
+    <aside class="space-y-5">
+        <!-- 1-5 Star Rating Widget -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <h2 class="text-base font-bold text-slate-900 mb-1">Rate this Study Material</h2>
+            <p class="text-xs text-slate-500 mb-4">Help fellow students identify clear and accurate notes.</p>
+
+            <form method="post" action="{{ url_for('main.rate_material', material_id=material.id) }}" class="space-y-3">
+                <div class="star-rating-group" role="radiogroup" aria-label="Select 1 to 5 stars">
+                    {% for star in [5, 4, 3, 2, 1] %}
+                    <input type="radio" id="star-{{ star }}" name="score" value="{{ star }}" {% if star == 5 %}checked{% endif %}>
+                    <label for="star-{{ star }}" title="{{ star }} star{{ '' if star == 1 else 's' }}">
+                        <svg class="w-8 h-8 fill-current" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                        </svg>
+                    </label>
+                    {% endfor %}
+                </div>
+                <div>
+                    <button type="submit"
+                            class="w-full py-2 px-4 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer">
+                        Submit Rating
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Study Planner Quick Link -->
+        <section class="bg-indigo-50/70 rounded-2xl border border-indigo-100 p-5">
+            <h2 class="text-sm font-bold text-indigo-950 mb-1">Studying this for an exam?</h2>
+            <p class="text-xs text-indigo-800/80 mb-3">
+                Link this material to a shared course deadline in the Collaborative Study Planner.
+            </p>
+            <a href="{{ url_for('main.planner') }}"
+               class="inline-flex items-center justify-center w-full py-2 px-3 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-xs font-semibold hover:bg-indigo-600 hover:text-white transition">
+                Go to Study Planner &rarr;
+            </a>
+        </section>
+
+        <!-- Report Content ("Do No Harm" Moderation) -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <details class="group">
+                <summary class="flex items-center justify-between cursor-pointer list-none text-sm font-semibold text-slate-700 hover:text-red-700">
+                    <span class="inline-flex items-center gap-2">
+                        <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18m0-16h13l-2 4 2 4H3"/>
+                        </svg>
+                        Report Content
+                    </span>
+                    <span class="text-xs text-slate-400 group-open:rotate-180 transition">&darr;</span>
+                </summary>
+
+                <div class="mt-4 pt-3 border-t border-slate-100">
+                    <p class="text-xs text-slate-500 mb-3">
+                        Aligned with our Code of Conduct and <strong>Do No Harm</strong> principle, flagged materials are sent to the <a href="{{ url_for('main.moderation') }}" class="text-indigo-600 underline">Moderation Queue</a>.
+                    </p>
+                    <form method="post" action="{{ url_for('main.report_material', material_id=material.id) }}" class="space-y-3">
+                        <div>
+                            <label for="report-reason" class="block text-xs font-semibold text-slate-700 mb-1">Reason <span class="text-red-500">*</span></label>
+                            <select id="report-reason"
+                                    name="reason"
+                                    required
+                                    class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:bg-white focus:border-red-500 focus:outline-none">
+                                {% for value, label in report_reasons %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="report-details" class="block text-xs font-semibold text-slate-700 mb-1">Additional Context (optional)</label>
+                            <textarea id="report-details"
+                                      name="details"
+                                      rows="2"
+                                      maxlength="1000"
+                                      placeholder="Briefly explain the issue for maintainers..."
+                                      class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:bg-white focus:border-red-500 focus:outline-none"></textarea>
+                        </div>
+                        <button type="submit"
+                                class="w-full py-2 px-3 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition cursor-pointer">
+                            Flag for Moderator Review
+                        </button>
+                    </form>
+                </div>
+            </details>
+        </section>
+    </aside>
+</div>
+{% endblock %}

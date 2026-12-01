@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy, Open Data & DPG Alignment — StudyShare{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Privacy, Data Minimization &amp; Open Portability</h1>
+        <p class="text-sm text-slate-600 mt-1">
+            StudyShare is designed as an open-source Digital Public Good aligned with UN SDG 4 (Quality Education) and SDG 10 (Reduced Inequalities).
+        </p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5 text-sm text-slate-700 leading-relaxed">
+        <div>
+            <h2 class="text-base font-bold text-slate-900 mb-1">1. Strict Data Minimization</h2>
+            <p>
+                StudyShare collects no invasive telemetry, behavioral profiles, advertising identifiers, or third-party analytics scripts. Contributions require only a chosen student nickname.
+            </p>
+        </div>
+
+        <div>
+            <h2 class="text-base font-bold text-slate-900 mb-1">2. Platform Independence &amp; Open Formats</h2>
+            <p>
+                No proprietary cloud services are required to host or use StudyShare. You can export the complete catalog of study materials, comments, and study planner tasks at any time in standard machine-readable formats:
+            </p>
+            <div class="flex flex-wrap gap-3 mt-3">
+                <a href="{{ url_for('main.export_json') }}"
+                   class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+                    Download JSON Export (/export/json)
+                </a>
+                <a href="{{ url_for('main.export_csv') }}"
+                   class="px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs font-semibold hover:bg-slate-100 transition">
+                    Download CSV Export (/export/csv)
+                </a>
+            </div>
+        </div>
+
+        <div>
+            <h2 class="text-base font-bold text-slate-900 mb-1">3. "Do No Harm" &amp; Community Safety</h2>
+            <p>
+                Every study material page includes a built-in reporting tool for spam, harmful content, or copyright/plagiarism concerns. Maintainers review flagged items transparently via the <a href="{{ url_for('main.moderation') }}" class="text-indigo-600 font-semibold underline">Moderation Queue</a>.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
