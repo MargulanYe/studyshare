@@ -149,10 +149,20 @@
                 </span>
             </div>
 
-            <a href="{{ url_for('main.material_detail', material_id=item.id) }}"
-               class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-600 hover:text-white transition">
-                View Details &rarr;
-            </a>
+            <div class="flex items-center gap-2">
+                <form method="POST"
+                      action="{{ url_for('main.remove_material', material_id=item.id) }}"
+                      onsubmit="return confirm('Delete this study material?');">
+                    <button type="submit"
+                            class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 transition cursor-pointer">
+                        Delete
+                    </button>
+                </form>
+                <a href="{{ url_for('main.material_detail', material_id=item.id) }}"
+                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-600 hover:text-white transition">
+                    View Details &rarr;
+                </a>
+            </div>
         </div>
     </article>
     {% endfor %}

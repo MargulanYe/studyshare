@@ -15,13 +15,23 @@
     <div class="lg:col-span-2 space-y-6">
         <!-- Material Content Card -->
         <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-            <div class="flex flex-wrap items-center gap-2 mb-3">
-                <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                    {{ material.subject }}
-                </span>
-                <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
-                    {{ material.material_type }}
-                </span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        {{ material.subject }}
+                    </span>
+                    <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
+                        {{ material.material_type }}
+                    </span>
+                </div>
+                <form method="POST"
+                      action="{{ url_for('main.remove_material', material_id=material.id) }}"
+                      onsubmit="return confirm('Delete this study material?');">
+                    <button type="submit"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50/50 text-rose-600 text-xs font-semibold hover:bg-rose-600 hover:text-white hover:border-rose-600 transition cursor-pointer">
+                        Delete
+                    </button>
+                </form>
             </div>
 
             <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2">
