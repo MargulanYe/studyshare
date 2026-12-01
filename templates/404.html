@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found — StudyShare{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-xs my-8">
+    <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">HTTP 404</p>
+    <h1 class="text-2xl font-bold text-slate-900 mb-2">Study Material or Page Not Found</h1>
+    <p class="text-sm text-slate-600 mb-6">
+        The resource you requested may have been moved or removed by moderators.
+    </p>
+    <a href="{{ url_for('main.index') }}"
+       class="inline-flex items-center px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+        Return to Study Materials Hub
+    </a>
+</div>
+{% endblock %}

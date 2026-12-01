@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Moderation Queue — StudyShare{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-2">
+        DPG "Do No Harm" &amp; Code of Conduct Safeguard
+    </div>
+    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Community Moderation Queue</h1>
+    <p class="text-sm text-slate-600 mt-1 max-w-3xl">
+        Maintainers review flagged study materials here to keep StudyShare free of spam, harassment, harmful content, and copyright violations.
+    </p>
+</div>
+
+<!-- Pending Flagged Items -->
+<section class="mb-10">
+    <h2 class="text-base font-bold text-slate-900 mb-3">
+        Pending Review
+        <span class="ml-1 text-sm font-normal text-slate-500">({{ pending_reports|length }})</span>
+    </h2>
+
+    {% if pending_reports %}
+    <div class="space-y-4">
+        {% for report in pending_reports %}
+        <article class="bg-white rounded-2xl border border-amber-200 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-red-50 text-red-700 border border-red-200">
+                        {{ report.reason }}
+                    </span>
+                    {% if report.material_subject %}
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+                        {{ report.material_subject }}
+                    </span>
+                    {% endif %}
+                    <span class="text-xs text-slate-500">Flagged {{ report.created_at }} by @{{ report.reporter }}</span>
+                </div>
+
+                <h3 class="text-base font-bold text-slate-900">
+                    {% if report.material_id %}
+                    <a href="{{ url_for('main.material_detail', material_id=report.material_id) }}" class="hover:text-indigo-600 underline underline-offset-2">
+                        {{ report.material_title }}
+                    </a>
+                    {% else %}
+                    {{ report.material_title }}
+                    {% endif %}
+                </h3>
+
+                {% if report.details %}
+                <p class="text-sm text-slate-600 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
+                    "{{ report.details }}"
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+                <form method="post" action="{{ url_for('main.moderation_dismiss', report_id=report.id) }}">
+                    <button type="submit"
+                            class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100 transition cursor-pointer">
+                        Dismiss Report
+                    </button>
+                </form>
+                <form method="post" action="{{ url_for('main.moderation_remove', report_id=report.id) }}">
+                    <button type="submit"
+                            class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition cursor-pointer">
+                        Remove Flagged Item
+                    </button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+        <p class="text-base font-semibold text-emerald-700 mb-1">All clear! Zero pending reports.</p>
+        <p class="text-sm text-slate-500">Students can flag any material from its detail page using the "Report Content" button.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Recently Resolved Audit Trail -->
+<section>
+    <h2 class="text-base font-bold text-slate-900 mb-3">Recent Moderation Log</h2>
+    {% if resolved_reports %}
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                <tr>
+                    <th class="px-4 py-3 text-left">Material</th>
+                    <th class="px-4 py-3 text-left">Reason</th>
+                    <th class="px-4 py-3 text-left">Action Taken</th>
+                    <th class="px-4 py-3 text-left">Resolved At</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for item in resolved_reports %}
+                <tr>
+                    <td class="px-4 py-3 font-medium text-slate-800">{{ item.material_title }}</td>
+                    <td class="px-4 py-3 text-slate-600">{{ item.reason }}</td>
+                    <td class="px-4 py-3">
+                        {% if item.status == 'removed' %}
+                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700">Removed</span>
+                        {% else %}
+                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Dismissed</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-xs text-slate-500">{{ item.resolved_at or item.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-xs text-slate-500">No moderation actions have been recorded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

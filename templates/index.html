@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}StudyShare — Open University Study Materials Hub{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-800 rounded-2xl p-6 sm:p-8 text-white shadow-sm mb-8">
+    <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-semibold mb-3">
+            <span>UN SDG 4 &amp; SDG 10</span>
+            <span>&bull;</span>
+            <span>Free &amp; Open Educational Commons</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
+            Find, Share, and Review University Study Materials
+        </h1>
+        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-5">
+            Peer-curated lecture notes, exam guides, and cheat sheets with zero paywalls or tracking. Contribute your notes or coordinate deadlines in the shared Study Planner.
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ url_for('main.upload') }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition shadow-xs">
+                + Upload Study Material
+            </a>
+            <a href="{{ url_for('main.planner') }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500/30 border border-white/25 text-white font-semibold text-sm hover:bg-indigo-500/45 transition">
+                Open Study Planner
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Search & Subject Filter Bar -->
+<section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs mb-6">
+    <form method="get" action="{{ url_for('main.index') }}" class="flex flex-col sm:flex-row gap-3">
+        <div class="flex-1">
+            <label for="search-input" class="sr-only">Search study materials by keyword</label>
+            <input id="search-input"
+                   type="search"
+                   name="q"
+                   value="{{ search_query }}"
+                   placeholder="Search by topic, keyword, course, or author (e.g., SVD, BCNF, Big-O, DPG)..."
+                   class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+        </div>
+        <div class="sm:w-56">
+            <label for="subject-select" class="sr-only">Filter by subject</label>
+            <select id="subject-select"
+                    name="subject"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                <option value="">All Subjects</option>
+                {% for subj in subjects %}
+                <option value="{{ subj }}" {% if selected_subject|lower == subj|lower %}selected{% endif %}>{{ subj }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="submit"
+                    class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer">
+                Search
+            </button>
+            {% if search_query or selected_subject %}
+            <a href="{{ url_for('main.index') }}"
+               class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-100 transition">
+                Reset
+            </a>
+            {% endif %}
+        </div>
+    </form>
+
+    <!-- Quick Subject Pills -->
+    <div class="flex flex-wrap items-center gap-2 mt-4 pt-3.5 border-t border-slate-100">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Subjects:</span>
+        <a href="{{ url_for('main.index', q=search_query) if search_query else url_for('main.index') }}"
+           class="px-3 py-1 rounded-full text-xs font-semibold transition {% if not selected_subject %}bg-indigo-600 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+            All
+        </a>
+        {% for subj in subjects %}
+        <a href="{{ url_for('main.index', subject=subj, q=search_query) if search_query else url_for('main.index', subject=subj) }}"
+           class="px-3 py-1 rounded-full text-xs font-semibold transition {% if selected_subject|lower == subj|lower %}bg-indigo-600 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+            {{ subj }}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Catalog Header & Portable Data Notice -->
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <h2 class="text-lg font-bold text-slate-900">
+        {% if selected_subject %}{{ selected_subject }} Materials{% else %}Study Materials Catalog{% endif %}
+        <span class="ml-1.5 text-sm font-normal text-slate-500">({{ materials|length }} available)</span>
+    </h2>
+    <div class="text-xs text-slate-500">
+        Open data snapshot:
+        <a href="{{ url_for('main.export_json') }}" class="font-semibold text-indigo-600 hover:underline">JSON</a>
+        &middot;
+        <a href="{{ url_for('main.export_csv') }}" class="font-semibold text-indigo-600 hover:underline">CSV</a>
+    </div>
+</div>
+
+<!-- Materials Grid -->
+{% if materials %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for item in materials %}
+    <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-indigo-200 transition flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    {{ item.subject }}
+                </span>
+                <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                    {{ item.material_type }}
+                </span>
+            </div>
+
+            <h3 class="text-base font-bold text-slate-900 leading-snug mb-1.5">
+                <a href="{{ url_for('main.material_detail', material_id=item.id) }}" class="hover:text-indigo-600 transition">
+                    {{ item.title }}
+                </a>
+            </h3>
+
+            <p class="text-xs text-slate-500 mb-3">
+                Shared by <span class="font-semibold text-slate-700">@{{ item.author }}</span>
+            </p>
+
+            <p class="text-sm text-slate-600 line-clamp-3 leading-relaxed mb-4">
+                {{ item.description }}
+            </p>
+        </div>
+
+        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+                <span class="inline-flex items-center gap-1" title="Average student rating">
+                    <svg class="w-4 h-4 text-amber-500 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    </svg>
+                    {% if item.rating_count > 0 %}
+                        <span class="font-bold text-slate-800">{{ "%.1f"|format(item.avg_rating) }}</span>
+                        <span class="text-slate-400">({{ item.rating_count }})</span>
+                    {% else %}
+                        <span class="text-slate-400">No ratings</span>
+                    {% endif %}
+                </span>
+
+                <span class="inline-flex items-center gap-1" title="Comments count">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-9 6l3.6-3H19a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v14z"/>
+                    </svg>
+                    <span>{{ item.comment_count }}</span>
+                </span>
+            </div>
+
+            <a href="{{ url_for('main.material_detail', material_id=item.id) }}"
+               class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-600 hover:text-white transition">
+                View Details &rarr;
+            </a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+    <p class="text-base font-semibold text-slate-800 mb-1">No matching study materials found</p>
+    <p class="text-sm text-slate-500 mb-4">Try clearing your search filters or share a new resource with your peers.</p>
+    <div class="flex justify-center gap-3">
+        <a href="{{ url_for('main.index') }}" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+            Show All Materials
+        </a>
+        <a href="{{ url_for('main.upload') }}" class="px-4 py-2 rounded-xl bg-indigo-600 text-sm font-semibold text-white hover:bg-indigo-700">
+            Upload Material
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
