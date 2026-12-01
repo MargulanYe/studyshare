@@ -22,6 +22,7 @@ from studyshare.models import (
     create_material,
     create_planner_task,
     create_report,
+    delete_material,
     delete_planner_task,
     dismiss_report,
     get_available_subjects,
@@ -148,6 +149,15 @@ def report_material(material_id: int):
         "warning",
     )
     return redirect(url_for("main.material_detail", material_id=material_id))
+
+
+@bp.route("/materials/<int:material_id>/delete", methods=["POST"])
+def remove_material(material_id: int):
+    """Delete a study material and redirect back to the Materials Hub."""
+    if not delete_material(material_id):
+        abort(404)
+    flash("Study material deleted.", "success")
+    return redirect(url_for("main.index"))
 
 
 @bp.route("/upload", methods=["GET", "POST"])

@@ -146,6 +146,17 @@ def create_material(
     return int(cursor.lastrowid)
 
 
+def delete_material(material_id: int) -> bool:
+    """Delete a study material along with its ratings, comments, and reports."""
+    db = get_db()
+    db.execute("DELETE FROM reports WHERE material_id = ?", (material_id,))
+    db.execute("DELETE FROM ratings WHERE material_id = ?", (material_id,))
+    db.execute("DELETE FROM comments WHERE material_id = ?", (material_id,))
+    cursor = db.execute("DELETE FROM materials WHERE id = ?", (material_id,))
+    db.commit()
+    return cursor.rowcount > 0
+
+
 def add_rating(material_id: int, score: int) -> None:
     """Save a 1-5 star rating for a material."""
     db = get_db()

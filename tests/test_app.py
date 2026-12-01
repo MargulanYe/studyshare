@@ -7,7 +7,7 @@ import json
 import pytest
 
 from studyshare import create_app
-from studyshare.models import count_pending_reports, list_materials
+from studyshare.models import count_pending_reports, get_material, list_materials
 
 
 @pytest.fixture()
@@ -151,3 +151,25 @@ def test_planner_task_can_be_created(client):
 
     page = client.get("/planner")
     assert b"Write pytest tests" in page.data
+
+
+def test_delete_material_removes_from_db_and_returns_404_afterward(client, app):
+    with app.app_context():
+        material_id = list_materials()[0]["id"]
+
+    # Add a report on this material to verify related rows are cleaned up cleanly
+    client.post(
+        f"/materials/{material_id}/report",
+        data={"reason": "spam", "details": "Report before deletion"},
+    )
+
+    response = client.post(f"/materials/{material_id}/delete")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
+
+    with app.app_context():
+        assert get_material(material_id) is None
+        assert count_pending_reports() == 0
+
+    assert client.get(f"/materials/{material_id}").status_code == 404
+    assert client.post(f"/materials/{material_id}/delete").status_code == 404
