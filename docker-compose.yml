@@ -1,0 +1,13 @@
+services:
+  studyshare:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+    volumes:
+      - studyshare-data:/app/instance
+    restart: unless-stopped
+
+volumes:
+  studyshare-data:
